@@ -10,8 +10,9 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Streamlit secrets
+# Streamlit secrets & local assessment history
 .streamlit/secrets.toml
+outputs/assessment_history.csv
 
 # OS files
 .DS_Store

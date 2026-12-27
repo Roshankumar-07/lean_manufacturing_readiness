@@ -138,6 +138,38 @@ div[data-baseweb="select"] > div,
     color: {widget_text} !important;
     border-radius: 10px !important;
 }}
+[data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {{
+    background-color: {widget_bg} !important;
+    color: {widget_text} !important;
+    border: 1px solid {widget_border} !important;
+}}
+li[role="option"] {{
+    color: {widget_text} !important;
+}}
+[data-testid="stFileUploaderDropzone"] {{
+    background: {card_bg} !important;
+    border: 1px dashed {widget_border} !important;
+    border-radius: 14px !important;
+    color: {text_main} !important;
+}}
+[data-testid="stFileUploaderDropzone"] * {{
+    color: {text_main} !important;
+}}
+div.stDownloadButton > button {{
+    background: {card_bg} !important;
+    color: {text_main} !important;
+    border: 1px solid {card_border} !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    min-height: 44px;
+    box-shadow: {card_shadow};
+}}
+div.stDownloadButton > button * {{
+    color: {text_main} !important;
+}}
+div.stDownloadButton > button:hover {{
+    border-color: rgba(14, 165, 233, 0.6) !important;
+}}
 [data-testid="stExpander"] {{
     background: {card_bg};
     border: 1px solid {card_border} !important;
@@ -757,7 +789,8 @@ def page_learn():
             format_func=lambda k: next((g.title for g in lv.PILLAR_GUIDES if g.key == k), "General Lean Training"),
         )
         up = st.file_uploader("Choose a video file", type=["mp4", "webm", "mov", "m4v"])
-        save_disk = st.checkbox("Save video into assets/videos/ so it stays after refresh", value=True)
+        save_disk = st.checkbox("Save video into assets/videos/ (local persistence; Cloud resets on redeploy)", value=True)
+        st.caption("Note: On Streamlit Community Cloud, container storage is temporary—commit permanent videos to `assets/videos/` in Git.")
         if up is not None:
             data = up.getvalue()
             if st.button("➕ Add video to Learning Center"):
