@@ -286,6 +286,7 @@ div.stButton > button {{
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 12px;
     font-weight: 600;
+    min-height: 44px;
     box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.45);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }}
@@ -293,6 +294,92 @@ div.stButton > button * {{ color: #FFFFFF !important; }}
 div.stButton > button:hover {{
     transform: translateY(-2px);
     box-shadow: 0 12px 26px -6px rgba(2, 132, 199, 0.55);
+}}
+
+/* Mobile & Tablet Responsiveness */
+.stApp, [data-testid="stAppViewContainer"] {{
+    overflow-x: hidden;
+}}
+div[role="radiogroup"] {{
+    flex-wrap: wrap !important;
+    gap: 6px 12px !important;
+}}
+[data-baseweb="tab-list"] {{
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}}
+[data-baseweb="tab-list"] button[data-baseweb="tab"] {{
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}}
+[data-testid="stVideo"] video, [data-testid="stVideo"] iframe {{
+    width: 100% !important;
+    border-radius: 14px !important;
+}}
+[data-testid="stDataFrame"] {{
+    max-width: 100% !important;
+    overflow-x: auto !important;
+}}
+
+@media (max-width: 768px) {{
+    .block-container {{
+        padding-top: 0.75rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+    }}
+    .hero-3d {{
+        padding: 18px 18px !important;
+        border-radius: 16px !important;
+        transform: none !important;
+    }}
+    .hero-3d:hover, .card-3d:hover, .pillar-3d:hover {{
+        transform: none !important;
+    }}
+    .hero-3d h1 {{
+        font-size: 1.48rem !important;
+        line-height: 1.22 !important;
+    }}
+    .hero-3d p {{
+        font-size: 0.92rem !important;
+    }}
+    .card-3d, .pillar-3d {{
+        padding: 16px 16px !important;
+        border-radius: 14px !important;
+        transform: none !important;
+        margin-bottom: 12px !important;
+    }}
+    .score-orb {{
+        padding: 18px 12px !important;
+        border-radius: 16px !important;
+        transform: none !important;
+        margin-bottom: 12px !important;
+    }}
+    .score-orb .num {{
+        font-size: 2.5rem !important;
+    }}
+    [data-testid="stColumn"] {{
+        margin-bottom: 8px;
+    }}
+    div[data-testid="stImage"] img {{
+        border-radius: 14px !important;
+    }}
+}}
+
+@media (max-width: 480px) {{
+    .block-container {{
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+    }}
+    .hero-3d h1 {{
+        font-size: 1.28rem !important;
+    }}
+    .glow-pill {{
+        font-size: 0.72rem !important;
+        padding: 3px 10px !important;
+    }}
 }}
 </style>
 """

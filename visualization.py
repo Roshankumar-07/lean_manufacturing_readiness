@@ -267,15 +267,16 @@ def _style_plotly(fig, height=340, margin=None, dark_mode: bool = True):
     tk = _theme_tokens(dark_mode)
     fig.update_layout(
         template=tk["template"],
+        autosize=True,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor=tk["plot_bg"],
-        font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", color=tk["text"], size=12),
-        title_font=dict(size=15, color=tk["title"]),
+        font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", color=tk["text"], size=11),
+        title_font=dict(size=14, color=tk["title"]),
         height=height,
-        margin=margin or dict(t=52, b=32, l=42, r=24),
+        margin=margin or dict(t=50, b=32, l=28, r=16),
     )
-    fig.update_xaxes(gridcolor=tk["grid"], zerolinecolor=tk["grid"])
-    fig.update_yaxes(gridcolor=tk["grid"], zerolinecolor=tk["grid"])
+    fig.update_xaxes(automargin=True, gridcolor=tk["grid"], zerolinecolor=tk["grid"])
+    fig.update_yaxes(automargin=True, gridcolor=tk["grid"], zerolinecolor=tk["grid"])
     return fig
 
 
@@ -419,7 +420,7 @@ def p_priority(priorities, dark_mode: bool = True):
     tk = _theme_tokens(dark_mode)
     top = priorities[:10][::-1]
     fig = go.Figure(go.Bar(
-        y=[f"{p['id']} • {p['indicator']}" for p in top],
+        y=[f"{p['id']} • {p['indicator'][:20]}" for p in top],
         x=[p["gap"] for p in top],
         orientation="h",
         marker=dict(color=[CORAL if p["urgency"] == "High" else GOLD for p in top], line=dict(color=tk["border"], width=0.8)),
@@ -428,10 +429,10 @@ def p_priority(priorities, dark_mode: bool = True):
     ))
     fig.update_layout(
         title="Improvement Priority (Gap to 5/5 Excellent)",
-        xaxis=dict(title="Gap = 5 − rating", range=[0, 4.6]),
+        xaxis=dict(title="Gap = 5 − rating", range=[0, 4.8]),
         yaxis_title="Indicator",
     )
-    return _style_plotly(fig, height=max(280, 42 * len(top) + 120), margin=dict(t=52, b=40, l=180, r=40), dark_mode=dark_mode)
+    return _style_plotly(fig, height=max(280, 42 * len(top) + 120), margin=dict(t=50, b=36, l=20, r=28), dark_mode=dark_mode)
 
 
 def p_mfs(kind="input", dark_mode: bool = True):
@@ -486,7 +487,7 @@ def p_3d_fuzzy_surface(scores=None, dark_mode: bool = True):
             camera=dict(eye=dict(x=1.45, y=-1.55, z=1.15)),
         ),
     )
-    return _style_plotly(fig, height=480, margin=dict(t=55, b=16, l=10, r=10), dark_mode=dark_mode)
+    return _style_plotly(fig, height=420, margin=dict(t=52, b=12, l=0, r=0), dark_mode=dark_mode)
 
 
 def p_3d_pillar_space(scores, scenarios_df=None, dark_mode: bool = True):
@@ -529,7 +530,7 @@ def p_3d_pillar_space(scores, scenarios_df=None, dark_mode: bool = True):
         ),
         legend=dict(orientation="h", y=-0.06),
     )
-    return _style_plotly(fig, height=480, margin=dict(t=55, b=18, l=10, r=10), dark_mode=dark_mode)
+    return _style_plotly(fig, height=420, margin=dict(t=52, b=14, l=0, r=0), dark_mode=dark_mode)
 
 
 # ===================================================================== batch export
