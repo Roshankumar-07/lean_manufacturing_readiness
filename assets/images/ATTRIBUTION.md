@@ -1,14 +1,10 @@
 # Image attribution
 
-The application ships with custom-generated technical diagrams (assets/diagrams/) and no third-party photographs,
-because photographs could not be downloaded in the build environment.
+The application includes custom-generated technical diagrams (`assets/diagrams/`) and AI-generated illustrative shop-floor photography (`assets/images/`) created for educational demonstration of the Lean Manufacturing Readiness framework.
 
-To add a manufacturing photograph for the Home page hero:
-
-1. Download an image whose licence allows reuse (e.g. Wikimedia Commons, Unsplash, Pexels) and save it here as
-   `hero.jpg` (landscape, about 1600 x 600 px). The app picks it up automatically.
-2. Record it in the table below (title, author, source URL, licence) and keep this file in your submission.
-
-| File | Title | Author | Source URL | Licence |
-|------|-------|--------|------------|---------|
-| hero.jpg | (add) | (add) | (add) | (add) |
+| File | Description | Source | Licence / Notes |
+|------|-------------|--------|-----------------|
+| hero.jpg | Modern smart manufacturing CNC shop floor | Project-generated illustrative asset (Nano Banana) | Included for project demonstration |
+| pillar_5s.jpg | 5S organized workbench with shadow board & floor markings | Project-generated illustrative asset (Nano Banana) | Included for project demonstration |
+| pillar_process.jpg | Precision inspection, SPC monitor, and poka-yoke fixtures | Project-generated illustrative asset (Nano Banana) | Included for project demonstration |
+| pillar_people.jpg | Shop-floor team collaborating around a Kaizen board | Project-generated illustrative asset (Nano Banana) | Included for project demonstration |

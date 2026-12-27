@@ -235,98 +235,123 @@ def diagram_rule_example(result=None):
 
 
 # ===================================================================== Plotly (interactive + 3D)
-CYAN, VIOLET, PINK, EMERALD, GOLD, CORAL = "#00E5FF", "#A855F7", "#EC4899", "#06D6A0", "#FFB703", "#FF4D6D"
+CYAN, VIOLET, PINK, EMERALD, GOLD, CORAL = "#0EA5E9", "#7C3AED", "#EC4899", "#10B981", "#F59E0B", "#EF4444"
 PILLAR_COLORS = [CYAN, VIOLET, GOLD]
 
 
-def _style_plotly(fig, height=340, margin=None):
+def _theme_tokens(dark_mode: bool):
+    if dark_mode:
+        return dict(
+            template="plotly_dark",
+            plot_bg="rgba(17, 25, 48, 0.65)",
+            scene_bg="rgba(17, 25, 48, 0.72)",
+            text="#E2E8F0",
+            title="#F8FAFC",
+            grid="rgba(148, 163, 184, 0.16)",
+            border="#F8FAFC",
+            gauge_bg="rgba(15, 23, 42, 0.75)",
+        )
+    return dict(
+        template="plotly_white",
+        plot_bg="rgba(255, 255, 255, 0.78)",
+        scene_bg="rgba(241, 245, 249, 0.85)",
+        text="#1E293B",
+        title="#0F172A",
+        grid="rgba(15, 23, 42, 0.10)",
+        border="#0F172A",
+        gauge_bg="rgba(248, 250, 252, 0.9)",
+    )
+
+
+def _style_plotly(fig, height=340, margin=None, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     fig.update_layout(
-        template="plotly_dark",
+        template=tk["template"],
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(16, 24, 54, 0.55)",
-        font=dict(family="Segoe UI, Inter, sans-serif", color="#E2E8F0", size=12),
-        title_font=dict(size=15, color="#F8FAFC"),
+        plot_bgcolor=tk["plot_bg"],
+        font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", color=tk["text"], size=12),
+        title_font=dict(size=15, color=tk["title"]),
         height=height,
         margin=margin or dict(t=52, b=32, l=42, r=24),
     )
-    fig.update_xaxes(gridcolor="rgba(148, 163, 184, 0.14)", zerolinecolor="rgba(148, 163, 184, 0.25)")
-    fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.14)", zerolinecolor="rgba(148, 163, 184, 0.25)")
+    fig.update_xaxes(gridcolor=tk["grid"], zerolinecolor=tk["grid"])
+    fig.update_yaxes(gridcolor=tk["grid"], zerolinecolor=tk["grid"])
     return fig
 
 
-def p_gauge(score):
+def p_gauge(score, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     cat = classify(score)
     bar_col = EMERALD if score >= THRESH_HIGH else GOLD if score >= THRESH_MODERATE else CORAL
     fig = go.Figure(go.Indicator(
         mode="gauge+number+delta",
         value=round(score, 1),
         delta={"reference": 70, "increasing": {"color": EMERALD}, "decreasing": {"color": GOLD}},
-        number={"suffix": " / 100", "font": {"color": "#F8FAFC", "size": 34}},
-        title={"text": f"Lean Readiness • {cat}", "font": {"color": "#E2E8F0", "size": 15}},
+        number={"suffix": " / 100", "font": {"color": tk["title"], "size": 34}},
+        title={"text": f"Lean Readiness • {cat}", "font": {"color": tk["text"], "size": 15}},
         gauge={
-            "axis": {"range": [0, 100], "tickvals": [0, 40, 70, 100], "tickcolor": "#94A3B8"},
+            "axis": {"range": [0, 100], "tickvals": [0, 40, 70, 100], "tickcolor": tk["text"]},
             "bar": {"color": bar_col, "thickness": 0.34},
-            "bgcolor": "rgba(15, 23, 42, 0.7)",
+            "bgcolor": tk["gauge_bg"],
             "borderwidth": 1,
-            "bordercolor": "rgba(0, 229, 255, 0.35)",
+            "bordercolor": "rgba(14, 165, 233, 0.38)",
             "steps": [
-                {"range": [0, 40], "color": "rgba(255, 77, 109, 0.25)"},
-                {"range": [40, 70], "color": "rgba(255, 183, 3, 0.25)"},
-                {"range": [70, 100], "color": "rgba(6, 214, 160, 0.25)"},
+                {"range": [0, 40], "color": "rgba(239, 68, 68, 0.22)"},
+                {"range": [40, 70], "color": "rgba(245, 158, 11, 0.22)"},
+                {"range": [70, 100], "color": "rgba(16, 185, 129, 0.22)"},
             ],
             "threshold": {"line": {"color": CYAN, "width": 3}, "thickness": 0.8, "value": score},
         },
     ))
-    return _style_plotly(fig, height=320, margin=dict(t=64, b=14, l=28, r=28))
+    return _style_plotly(fig, height=320, margin=dict(t=64, b=14, l=28, r=28), dark_mode=dark_mode)
 
 
-def p_bar(scores):
+def p_bar(scores, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     fig = go.Figure(go.Bar(
         x=[_short(d) for d in DIMENSIONS],
         y=scores,
-        marker=dict(
-            color=PILLAR_COLORS,
-            line=dict(color="#F8FAFC", width=1.2),
-        ),
+        marker=dict(color=PILLAR_COLORS, line=dict(color=tk["border"], width=1.1)),
         text=[f"{s:.2f} / 10" for s in scores],
         textposition="outside",
-        textfont=dict(color="#F8FAFC", size=12),
+        textfont=dict(color=tk["title"], size=12),
     ))
     fig.update_layout(
         title="Dimension-wise Lean Pillar Scores",
         yaxis=dict(title="Score (0–10 points)", range=[0, 11.4]),
         xaxis_title="Lean Pillar",
     )
-    return _style_plotly(fig, height=340)
+    return _style_plotly(fig, height=340, dark_mode=dark_mode)
 
 
-def p_radar(scores):
+def p_radar(scores, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     names = ["5S & Workplace", "Process Discipline", "People & CI"]
     fig = go.Figure()
     fig.add_trace(go.Scatterpolar(
         r=[7, 7, 7, 7], theta=names + [names[0]],
         mode="lines", name="High readiness target (7.0)",
-        line=dict(color=EMERALD, dash="dot", width=1.8),
+        line=dict(color=EMERALD, dash="dot", width=2),
     ))
     fig.add_trace(go.Scatterpolar(
         r=list(scores) + [scores[0]], theta=names + [names[0]],
-        fill="toself", fillcolor="rgba(0, 229, 255, 0.24)",
+        fill="toself", fillcolor="rgba(14, 165, 233, 0.24)",
         name="Your Company", line=dict(color=CYAN, width=3),
         marker=dict(size=8, color=PINK),
     ))
     fig.update_layout(
         title="3-Pillar Balance Radar (0–10 points)",
         polar=dict(
-            bgcolor="rgba(16, 24, 54, 0.55)",
-            radialaxis=dict(range=[0, 10], gridcolor="rgba(148,163,184,0.22)", tickfont=dict(color="#CBD5E1")),
-            angularaxis=dict(gridcolor="rgba(148,163,184,0.22)", tickfont=dict(color="#F8FAFC", size=12)),
+            bgcolor=tk["plot_bg"],
+            radialaxis=dict(range=[0, 10], gridcolor=tk["grid"], tickfont=dict(color=tk["text"])),
+            angularaxis=dict(gridcolor=tk["grid"], tickfont=dict(color=tk["title"], size=12)),
         ),
         legend=dict(orientation="h", y=-0.16),
     )
-    return _style_plotly(fig, height=360, margin=dict(t=58, b=45, l=42, r=42))
+    return _style_plotly(fig, height=360, margin=dict(t=58, b=45, l=42, r=42), dark_mode=dark_mode)
 
 
-def p_heatmap(responses):
+def p_heatmap(responses, dark_mode: bool = True):
     z = [[responses[i.iid] for i in INDICATORS if i.dim == d] for d in range(3)]
     txt = [[i.name for i in INDICATORS if i.dim == d] for d in range(3)]
     fig = go.Figure(go.Heatmap(
@@ -342,10 +367,10 @@ def p_heatmap(responses):
         colorbar=dict(title="Rating (1–5)"),
     ))
     fig.update_layout(title="15-Indicator Shop-Floor Heatmap")
-    return _style_plotly(fig, height=330)
+    return _style_plotly(fig, height=330, dark_mode=dark_mode)
 
 
-def p_comparison(df, baseline=True):
+def p_comparison(df, baseline=True, dark_mode: bool = True):
     fig = go.Figure()
     fig.add_bar(
         x=df.iloc[:, 0], y=df["Fuzzy score (0-100)"],
@@ -366,17 +391,18 @@ def p_comparison(df, baseline=True):
         xaxis_title="Company / Scenario",
         legend=dict(orientation="h", y=-0.28),
     )
-    return _style_plotly(fig, height=390, margin=dict(t=52, b=75, l=42, r=24))
+    return _style_plotly(fig, height=390, margin=dict(t=52, b=75, l=42, r=24), dark_mode=dark_mode)
 
 
-def p_sensitivity(scores):
+def p_sensitivity(scores, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     fig = go.Figure()
     for i, c in zip(range(3), PILLAR_COLORS):
         x, y = sensitivity_curve(scores, i)
         fig.add_scatter(x=x, y=y, mode="lines", name=f"Vary {DIM_SHORT[i]}", line=dict(color=c, width=3.5))
         fig.add_scatter(
             x=[scores[i]], y=[score_only(*scores)], mode="markers",
-            marker=dict(color=c, size=11, line=dict(color="#FFFFFF", width=2)), showlegend=False,
+            marker=dict(color=c, size=11, line=dict(color=tk["border"], width=2)), showlegend=False,
         )
     for v, c in ((THRESH_MODERATE, GOLD), (THRESH_HIGH, EMERALD)):
         fig.add_hline(y=v, line_dash="dot", line_color=c, opacity=0.6)
@@ -386,16 +412,17 @@ def p_sensitivity(scores):
         yaxis=dict(title="Fuzzy readiness score (0–100)", range=[0, 100]),
         legend=dict(orientation="h", y=-0.22),
     )
-    return _style_plotly(fig, height=390, margin=dict(t=52, b=62, l=42, r=24))
+    return _style_plotly(fig, height=390, margin=dict(t=52, b=62, l=42, r=24), dark_mode=dark_mode)
 
 
-def p_priority(priorities):
+def p_priority(priorities, dark_mode: bool = True):
+    tk = _theme_tokens(dark_mode)
     top = priorities[:10][::-1]
     fig = go.Figure(go.Bar(
         y=[f"{p['id']} • {p['indicator']}" for p in top],
         x=[p["gap"] for p in top],
         orientation="h",
-        marker=dict(color=[CORAL if p["urgency"] == "High" else GOLD for p in top], line=dict(color="#F8FAFC", width=0.8)),
+        marker=dict(color=[CORAL if p["urgency"] == "High" else GOLD for p in top], line=dict(color=tk["border"], width=0.8)),
         text=[f"Gap {p['gap']}" for p in top],
         textposition="outside",
     ))
@@ -404,10 +431,10 @@ def p_priority(priorities):
         xaxis=dict(title="Gap = 5 − rating", range=[0, 4.6]),
         yaxis_title="Indicator",
     )
-    return _style_plotly(fig, height=max(280, 42 * len(top) + 120), margin=dict(t=52, b=40, l=180, r=40))
+    return _style_plotly(fig, height=max(280, 42 * len(top) + 120), margin=dict(t=52, b=40, l=180, r=40), dark_mode=dark_mode)
 
 
-def p_mfs(kind="input"):
+def p_mfs(kind="input", dark_mode: bool = True):
     fig = go.Figure()
     cols = [CORAL, GOLD, EMERALD]
     if kind == "input":
@@ -419,11 +446,12 @@ def p_mfs(kind="input"):
             fig.add_scatter(x=Y_OUT, y=MF_OUT[t], name=t, line=dict(color=c, width=3.5), fill="tozeroy")
         fig.update_layout(title="Output Readiness Membership Functions", xaxis_title="Readiness score (0–100)")
     fig.update_layout(yaxis_title="Membership degree (0–1)")
-    return _style_plotly(fig, height=330)
+    return _style_plotly(fig, height=330, dark_mode=dark_mode)
 
 
-def p_3d_fuzzy_surface(scores=None):
-    """Interactive 3D Fuzzy Readiness Surface over (5S, Process) holding People at current score (or 5.0)."""
+def p_3d_fuzzy_surface(scores=None, dark_mode: bool = True):
+    """Interactive 3D Fuzzy Readiness Surface with realistic studio lighting."""
+    tk = _theme_tokens(dark_mode)
     people_val = float(scores[2]) if scores is not None else 5.0
     grid = np.linspace(0, 10, 21)
     Z = np.array([[score_only(x, y, people_val) for x in grid] for y in grid])
@@ -431,36 +459,39 @@ def p_3d_fuzzy_surface(scores=None):
     fig.add_trace(go.Surface(
         x=grid, y=grid, z=Z,
         colorscale="Turbo",
-        opacity=0.92,
+        opacity=0.95,
+        lighting=dict(ambient=0.52, diffuse=0.82, specular=0.45, roughness=0.32, fresnel=0.25),
+        lightposition=dict(x=120, y=180, z=160),
         colorbar=dict(title="Readiness", len=0.75),
-        contours=dict(z=dict(show=True, usecolormap=True, highlightcolor="#FFFFFF", project_z=True)),
+        contours=dict(z=dict(show=True, usecolormap=True, highlightcolor=tk["border"], project_z=True)),
         name="Fuzzy Surface",
     ))
     if scores is not None:
         cur_z = score_only(*scores)
         fig.add_trace(go.Scatter3d(
-            x=[scores[0]], y=[scores[1]], z=[cur_z + 1.5],
+            x=[scores[0]], y=[scores[1]], z=[cur_z + 1.8],
             mode="markers+text",
             text=[f"YOU ({cur_z:.1f})"],
             textposition="top center",
-            textfont=dict(color="#FFFFFF", size=12),
-            marker=dict(size=9, color=CYAN, symbol="diamond", line=dict(color="#FFFFFF", width=2)),
+            textfont=dict(color=tk["title"], size=12),
+            marker=dict(size=9, color=CYAN, symbol="diamond", line=dict(color=tk["border"], width=2)),
             name="Your Company",
         ))
     fig.update_layout(
         title=f"3D Fuzzy Readiness Surface (People & CI fixed at {people_val:.1f}/10 — drag to rotate)",
         scene=dict(
-            xaxis=dict(title="5S & Workplace (0–10)", backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
-            yaxis=dict(title="Process Discipline (0–10)", backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
-            zaxis=dict(title="Readiness (0–100)", range=[0, 100], backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
+            xaxis=dict(title="5S & Workplace (0–10)", backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
+            yaxis=dict(title="Process Discipline (0–10)", backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
+            zaxis=dict(title="Readiness (0–100)", range=[0, 100], backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
             camera=dict(eye=dict(x=1.45, y=-1.55, z=1.15)),
         ),
     )
-    return _style_plotly(fig, height=480, margin=dict(t=55, b=16, l=10, r=10))
+    return _style_plotly(fig, height=480, margin=dict(t=55, b=16, l=10, r=10), dark_mode=dark_mode)
 
 
-def p_3d_pillar_space(scores, scenarios_df=None):
+def p_3d_pillar_space(scores, scenarios_df=None, dark_mode: bool = True):
     """Interactive 3D Scatter of your company + benchmark scenarios across all 3 Lean pillars."""
+    tk = _theme_tokens(dark_mode)
     fig = go.Figure()
     if scenarios_df is not None and len(scenarios_df) > 0:
         cols = [CAT_COLOR.get(c, CYAN) for c in scenarios_df["Fuzzy category"]]
@@ -471,8 +502,8 @@ def p_3d_pillar_space(scores, scenarios_df=None):
             mode="markers+text",
             text=scenarios_df["Scenario"],
             textposition="top center",
-            textfont=dict(size=10, color="#CBD5E1"),
-            marker=dict(size=7, color=cols, opacity=0.88, line=dict(color="#FFFFFF", width=1)),
+            textfont=dict(size=10, color=tk["text"]),
+            marker=dict(size=7, color=cols, opacity=0.9, line=dict(color=tk["border"], width=1)),
             name="Illustrative Scenarios",
         ))
     fig.add_trace(go.Scatter3d(
@@ -481,7 +512,7 @@ def p_3d_pillar_space(scores, scenarios_df=None):
         text=["YOUR COMPANY"],
         textposition="top center",
         textfont=dict(size=12, color=CYAN),
-        marker=dict(size=12, color=CYAN, symbol="diamond", line=dict(color="#FFFFFF", width=2)),
+        marker=dict(size=12, color=CYAN, symbol="diamond", line=dict(color=tk["border"], width=2)),
         name="Your Company",
     ))
     fig.add_trace(go.Scatter3d(
@@ -491,14 +522,14 @@ def p_3d_pillar_space(scores, scenarios_df=None):
     fig.update_layout(
         title="3D Lean Pillar Space (5S × Process × People — drag to spin)",
         scene=dict(
-            xaxis=dict(title="5S (0–10)", range=[0, 10], backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
-            yaxis=dict(title="Process (0–10)", range=[0, 10], backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
-            zaxis=dict(title="People & CI (0–10)", range=[0, 10], backgroundcolor="rgba(16,24,54,0.65)", gridcolor="rgba(148,163,184,0.22)"),
+            xaxis=dict(title="5S (0–10)", range=[0, 10], backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
+            yaxis=dict(title="Process (0–10)", range=[0, 10], backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
+            zaxis=dict(title="People & CI (0–10)", range=[0, 10], backgroundcolor=tk["scene_bg"], gridcolor=tk["grid"]),
             camera=dict(eye=dict(x=1.5, y=1.4, z=1.15)),
         ),
         legend=dict(orientation="h", y=-0.06),
     )
-    return _style_plotly(fig, height=480, margin=dict(t=55, b=18, l=10, r=10))
+    return _style_plotly(fig, height=480, margin=dict(t=55, b=18, l=10, r=10), dark_mode=dark_mode)
 
 
 # ===================================================================== batch export
