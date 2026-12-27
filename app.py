@@ -420,6 +420,7 @@ for ind in INDICATORS:
     st.session_state.setdefault(f"q_{ind.iid}", None)
 st.session_state.setdefault("page", PAGES[0])
 st.session_state.setdefault("theme_mode", "Dark")
+st.session_state.setdefault("learn_tab", lv.PILLAR_GUIDES[0].key)
 st.session_state.setdefault("session_videos", [])
 for k in list(st.session_state.keys()):
     if k.split("_")[0] in ("c", "p", "k", "pr", "q") and not k.startswith("page"):
@@ -568,6 +569,8 @@ with st.sidebar:
     )
     st.session_state["theme_mode"] = "Dark" if mode_choice.startswith("🌙") else "Light"
     st.divider()
+    if "nav_to" in st.session_state:
+        st.session_state["page"] = st.session_state.pop("nav_to")
     st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
     done = sum(1 for v in answered().values() if v is not None)
     st.progress(done / 15, text=f"Questionnaire: {done}/15 answered")
@@ -654,7 +657,8 @@ def page_home():
                 unsafe_allow_html=True,
             )
             if st.button(f"🎬 Watch {guide.short_title} Videos", key=f"home_vid_{guide.key}", width="stretch"):
-                st.session_state["page"] = PAGES[1]
+                st.session_state["nav_to"] = PAGES[1]
+                st.session_state["learn_tab"] = guide.key
                 st.rerun()
 
     st.markdown("")
@@ -706,31 +710,42 @@ def page_learn():
         unsafe_allow_html=True,
     )
 
-    tabs = st.tabs([f"{g.short_title} ({g.badge})" for g in lv.PILLAR_GUIDES] + ["📤 Upload / Your Videos"])
-    for tab, guide in zip(tabs[:3], lv.PILLAR_GUIDES):
-        with tab:
-            img_col, info_col = st.columns([1.05, 1.45])
-            with img_col:
-                img_path = PILLAR_IMAGES.get(guide.key)
-                if img_path and os.path.exists(img_path):
-                    render_shop_photo(img_path, caption=f"Real-world example: {guide.short_title}")
-            with info_col:
-                st.markdown(
-                    f'<div class="pillar-3d">'
-                    f'<div class="pillar-bar" style="background:{guide.gradient};"></div>'
-                    f'<span class="pillar-badge" style="background:{guide.accent};">{guide.badge}</span>'
-                    f'<h3>{guide.title}</h3>'
-                    f'<p style="font-size:0.97rem;">{guide.summary}</p>'
-                    f'<p style="margin-top:8px;font-size:0.9rem;"><b>Impact:</b> {guide.why_it_matters}</p>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
-                with st.expander("📋 What the 5 questionnaire items check in this pillar", expanded=True):
-                    for item in guide.checklist:
-                        st.markdown(f"- {item}")
-            render_pillar_videos(guide, compact=False)
+    learn_options = [g.key for g in lv.PILLAR_GUIDES] + ["upload"]
+    learn_labels = {g.key: f"{g.short_title} ({g.badge})" for g in lv.PILLAR_GUIDES}
+    learn_labels["upload"] = "📤 Upload / Your Videos"
+    selected_tab = st.radio(
+        "Select pillar or upload",
+        learn_options,
+        key="learn_tab",
+        format_func=lambda k: learn_labels[k],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    st.divider()
 
-    with tabs[3]:
+    if selected_tab != "upload":
+        guide = next(g for g in lv.PILLAR_GUIDES if g.key == selected_tab)
+        img_col, info_col = st.columns([1.05, 1.45])
+        with img_col:
+            img_path = PILLAR_IMAGES.get(guide.key)
+            if img_path and os.path.exists(img_path):
+                render_shop_photo(img_path, caption=f"Real-world example: {guide.short_title}")
+        with info_col:
+            st.markdown(
+                f'<div class="pillar-3d">'
+                f'<div class="pillar-bar" style="background:{guide.gradient};"></div>'
+                f'<span class="pillar-badge" style="background:{guide.accent};">{guide.badge}</span>'
+                f'<h3>{guide.title}</h3>'
+                f'<p style="font-size:0.97rem;">{guide.summary}</p>'
+                f'<p style="margin-top:8px;font-size:0.9rem;"><b>Impact:</b> {guide.why_it_matters}</p>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            with st.expander("📋 What the 5 questionnaire items check in this pillar", expanded=True):
+                for item in guide.checklist:
+                    st.markdown(f"- {item}")
+        render_pillar_videos(guide, compact=False)
+    else:
         st.subheader("Upload or Manage Your Own Training Videos")
         st.caption(
             "Have shop-floor walkthroughs or training clips? Upload `.mp4`, `.webm`, or `.mov` videos below to watch them "
