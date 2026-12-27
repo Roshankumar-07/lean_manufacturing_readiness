@@ -1,0 +1,18 @@
+# Virtual environments
+venv/
+.venv/
+.venv-*/
+venv_new/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# OS files
+.DS_Store
+Thumbs.db
