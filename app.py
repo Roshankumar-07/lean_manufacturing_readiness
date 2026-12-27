@@ -5,6 +5,7 @@ Run with:  streamlit run app.py
 """
 from __future__ import annotations
 
+import base64
 import os
 
 import matplotlib.pyplot as plt
@@ -225,13 +226,30 @@ button[data-baseweb="tab"][aria-selected="true"] {{
     margin-bottom: 10px;
 }}
 
-/* Photo Frame */
+/* Keep Matplotlib diagrams & charts completely uncropped */
 div[data-testid="stImage"] img {{
+    width: 100%;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 16px;
+    box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.35);
+}}
+
+/* Uniform 16:10 framing for shop-floor photos only */
+.shop-photo {{
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
+    display: block;
     border-radius: 18px;
     box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.48), 0 2px 8px rgba(15, 23, 42, 0.2);
+}}
+.shop-caption {{
+    text-align: center;
+    font-size: 0.82rem;
+    color: {text_muted};
+    margin-top: 6px;
+    margin-bottom: 8px;
 }}
 
 /* 3D Score Orb */
@@ -499,6 +517,23 @@ def cat_gradient(c: str) -> str:
     }[c]
 
 
+@st.cache_data(show_spinner=False)
+def _photo_b64(path: str) -> str:
+    with open(path, "rb") as f:
+        return base64.b64encode(f.read()).decode("ascii")
+
+
+def render_shop_photo(path: str, caption: str | None = None):
+    if not path or not os.path.exists(path):
+        return
+    ext = os.path.splitext(path)[1].lstrip(".").lower() or "jpeg"
+    if ext == "jpg":
+        ext = "jpeg"
+    b64 = _photo_b64(path)
+    cap_html = f'<div class="shop-caption">{caption}</div>' if caption else ""
+    st.markdown(f'<img class="shop-photo" src="data:image/{ext};base64,{b64}" alt="{caption or "Shop floor"}" />{cap_html}', unsafe_allow_html=True)
+
+
 def render_pillar_videos(guide: lv.PillarGuide, compact: bool = False):
     """Render curated YouTube lessons + any local/uploaded videos for a given Lean pillar."""
     local_paths = lv.local_videos_for(BASE, guide.key)
@@ -575,7 +610,7 @@ def page_home():
         )
     if hero and h_right is not None:
         with h_right:
-            st.image(hero, width="stretch")
+            render_shop_photo(hero)
 
     c1, c2, c3 = st.columns(3)
     c1.markdown(
@@ -607,7 +642,7 @@ def page_home():
         with col:
             img_path = PILLAR_IMAGES.get(guide.key)
             if img_path and os.path.exists(img_path):
-                st.image(img_path, width="stretch")
+                render_shop_photo(img_path)
             st.markdown(
                 f'<div class="pillar-3d">'
                 f'<div class="pillar-bar" style="background:{guide.gradient};"></div>'
@@ -678,7 +713,7 @@ def page_learn():
             with img_col:
                 img_path = PILLAR_IMAGES.get(guide.key)
                 if img_path and os.path.exists(img_path):
-                    st.image(img_path, width="stretch", caption=f"Real-world example: {guide.short_title}")
+                    render_shop_photo(img_path, caption=f"Real-world example: {guide.short_title}")
             with info_col:
                 st.markdown(
                     f'<div class="pillar-3d">'
@@ -801,7 +836,7 @@ def page_questionnaire():
             with img_col:
                 img_path = PILLAR_IMAGES.get(guide.key)
                 if img_path and os.path.exists(img_path):
-                    st.image(img_path, width="stretch", caption=f"Benchmark visual: {guide.short_title}")
+                    render_shop_photo(img_path, caption=f"Benchmark visual: {guide.short_title}")
             with txt_col:
                 st.markdown(
                     f'<div class="pillar-3d">'
