@@ -227,8 +227,11 @@ button[data-baseweb="tab"][aria-selected="true"] {{
 
 /* Photo Frame */
 div[data-testid="stImage"] img {{
-    border-radius: 16px;
-    box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.45), 0 2px 8px rgba(15, 23, 42, 0.2);
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 18px;
+    box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.48), 0 2px 8px rgba(15, 23, 42, 0.2);
 }}
 
 /* 3D Score Orb */
@@ -466,20 +469,26 @@ def page_home():
         None,
     )
     if hero:
-        st.image(hero, width="stretch", caption="Illustrative smart manufacturing shop floor")
+        h_left, h_right = st.columns([1.45, 1.0], vertical_alignment="center")
+    else:
+        h_left, h_right = st.container(), None
 
-    st.markdown(
-        '<div class="hero-3d">'
-        '<span class="glow-pill">Mamdani Fuzzy Logic</span>'
-        '<span class="glow-pill">Interactive 3D Analytics</span>'
-        '<span class="glow-pill">3-Pillar Video Academy</span>'
-        '<h1>Lean Manufacturing Readiness Assessment</h1>'
-        '<p>Evaluate your shop floor across the three core Lean pillars—<b>5S &amp; Workplace Organization</b>, '
-        '<b>Process Discipline</b>, and <b>People &amp; Continuous Improvement</b>—with real-world shop-floor visuals, '
-        'interactive 3D surfaces, guided video lessons, and instant PDF/CSV reports.</p>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    with h_left:
+        st.markdown(
+            '<div class="hero-3d" style="margin-bottom: 12px;">'
+            '<span class="glow-pill">Mamdani Fuzzy Logic</span>'
+            '<span class="glow-pill">Interactive 3D Analytics</span>'
+            '<span class="glow-pill">3-Pillar Video Academy</span>'
+            '<h1>Lean Manufacturing Readiness Assessment</h1>'
+            '<p>Evaluate your shop floor across the three core Lean pillars—<b>5S &amp; Workplace Organization</b>, '
+            '<b>Process Discipline</b>, and <b>People &amp; Continuous Improvement</b>—with real-world visuals, '
+            'interactive 3D surfaces, guided video lessons, and instant PDF/CSV reports.</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    if hero and h_right is not None:
+        with h_right:
+            st.image(hero, width="stretch")
 
     c1, c2, c3 = st.columns(3)
     c1.markdown(
